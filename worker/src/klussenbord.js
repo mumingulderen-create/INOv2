@@ -1,25 +1,22 @@
 // Klussenbord: een Durable Object dat bijhoudt wie welke klus heeft.
 //
+// Regel van de eigenaar (2 dec 2026): wie als eerste op "Ik pak 'm" drukt, heeft
+// de klus. Alleen die persoon of de eigenaar kan de klus heropenen.
+//
 // Er is één bord voor heel INO (idFromName("ino-klussen")). Alle acties lopen via
-// een rij achter elkaar, dus als twee mensen tegelijk op "Ik pak 'm" drukken,
-// krijgt er precies één de klus. (Workers KV kan dat niet: dat is pas na ~60 s
-// overal gelijk.)
+// een rij achter elkaar, dus als twee mensen tegelijk drukken, krijgt er precies
+// één de klus. (Workers KV kan dat niet: dat is pas na ~60 s overal gelijk.)
 //
 // Op het bord staan GEEN klantgegevens: alleen nummer, soort, status, wie de klus
-// heeft of meehelpt, tijden en het bericht-ID in Telegram. Naam, telefoon, adres
-// en foto's van de klant staan alleen in het Telegram-bericht en in de mail.
+// heeft (Telegram-naam en -ID), tijden en het bericht-ID in Telegram. Naam,
+// telefoon, adres en foto's van de klant staan alleen in Telegram en in de mail.
 
 import { DurableObject } from "cloudflare:workers";
 import { log, stuurHerinnering } from "./tg.js";
 
-const MAX_HELPERS = 4;
-const BEWAAR_AFGEROND = 90 * 864e5;   // klaar of vervallen: 90 dagen
-const BEWAAR_MAX = 400 * 864e5;       // alles: hooguit ruim een jaar
-const AFGEROND = new Set(["klaar", "vervallen"]);
-const LOPEND = new Set(["genomen", "ingepland"]);
+const BEWAAR = 35 * 864e5; // de groep verwijdert berichten na een maand; het bord na 35 dagen
 
 const sleutel = (id) => `klus:${String(id).padStart(6, "0")}`;
-const lidSleutel = (id) => `lid:${id}`;
 
 function minuten(v, standaard) {
   return String(v ?? standaard).split(",").map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0 && n <= 10080);
@@ -37,81 +34,26 @@ export function buitenNacht(ts) {
 
 /** Tijdstippen waarop het bord herinnert als niemand de klus heeft gepakt. */
 export function herinnerTijden(env, soort, vanaf) {
-  if (soort === "spoed") return minuten(env.TELEGRAM_HERINNERING_SPOED, "10,30").map((m) => vanaf + m * 6e4);
-  return minuten(env.TELEGRAM_HERINNERING_OVERIG, "240").map((m) => buitenNacht(vanaf + m * 6e4));
+  if (soort === "spoed") return minuten(env.TELEGRAM_HERINNERING_SPOED, "10").map((m) => vanaf + m * 6e4);
+  return minuten(env.TELEGRAM_HERINNERING_OVERIG, "").map((m) => buitenNacht(vanaf + m * 6e4));
 }
 
 /**
  * Pure statuslogica: wat gebeurt er als `wie` op een knop drukt?
- * @returns {{ok:boolean, klus?:object, melding?:string, beheerderNodig?:boolean, menu?:boolean, bericht?:string, opnieuwHerinneren?:boolean}}
+ * @returns {{ok:boolean, klus?:object, melding?:string, eigenaarNodig?:boolean, heropend?:boolean}}
  */
-export function pasToe(k, actie, wie, { beheerder = false, doel = null, nu = Date.now() } = {}) {
+export function pasToe(k, actie, wie, { eigenaar = false, nu = Date.now() } = {}) {
   const nee = (melding) => ({ ok: false, melding });
   const isUitvoerder = !!k.uitvoerder && k.uitvoerder.id === wie.id;
-  const magBeheren = beheerder || isUitvoerder;
-  const alleenBeheerder = () => ({ ok: false, beheerderNodig: !beheerder, melding: "Alleen de beheerder van de groep kan dit." });
-  const alleenUitvoerder = () => ({ ok: false, beheerderNodig: !beheerder, melding: `Alleen ${k.uitvoerder ? k.uitvoerder.naam : "wie de klus heeft"} of de beheerder kan dit.` });
-  const zet = (status, extra = {}) => ({ ...k, ...extra, status, sinds: nu, door: wie });
-  const afgerond = AFGEROND.has(k.status);
-  const helpers = k.helpers || [];
-
   switch (actie) {
     case "pak":
-      if (afgerond) return nee("Deze klus is al afgerond.");
       if (isUitvoerder) return nee("Deze klus heb je al.");
-      if (k.uitvoerder) return nee(`Te laat: ${k.uitvoerder.naam} heeft deze klus al. Wil je meehelpen? Druk op 🤝 Help mee.`);
-      return { ok: true, klus: zet("genomen", { uitvoerder: wie, helpers: helpers.filter((h) => h.id !== wie.id), herinner: [] }), melding: "Top, de klus is van jou! Neem contact op met de klant." };
-
-    case "help":
-      if (afgerond) return nee("Deze klus is al afgerond.");
-      if (!k.uitvoerder) return nee("Nog niemand heeft deze klus. Pak 'm eerst met 🙋 Ik pak 'm.");
-      if (isUitvoerder) return nee("Jij hebt deze klus al.");
-      if (helpers.some((h) => h.id === wie.id)) return { ok: true, klus: { ...k, helpers: helpers.filter((h) => h.id !== wie.id) }, melding: "Je helpt niet meer mee." };
-      if (helpers.length >= MAX_HELPERS) return nee("Er helpen al genoeg mensen mee.");
-      return { ok: true, klus: { ...k, helpers: [...helpers, wie] }, melding: `Je helpt mee met ${k.uitvoerder.naam}.` };
-
-    case "plan":
-      if (k.status === "ingepland") return nee("Deze klus staat al ingepland.");
-      if (k.status !== "genomen") return nee(afgerond ? "Deze klus is al afgerond." : "Pak de klus eerst.");
-      if (!magBeheren) return alleenUitvoerder();
-      return { ok: true, klus: zet("ingepland"), melding: "Staat ingepland." };
-
-    case "klaar":
-      if (!LOPEND.has(k.status)) return nee(afgerond ? "Deze klus is al afgerond." : "Pak de klus eerst.");
-      if (!magBeheren) return alleenUitvoerder();
-      return { ok: true, klus: zet("klaar", { herinner: [] }), melding: "Mooi werk! De klus staat op klaar." };
-
-    case "vrij":
-      if (!LOPEND.has(k.status)) return nee(afgerond ? "Deze klus is al afgerond." : "Deze klus is al vrij.");
-      if (!magBeheren) return alleenUitvoerder();
-      return { ok: true, klus: zet("open", { uitvoerder: null }), melding: "De klus is weer vrij.", bericht: "vrij", opnieuwHerinneren: true };
-
-    case "wijs":
-      if (afgerond) return nee("Deze klus is al afgerond.");
-      if (!beheerder) return alleenBeheerder();
-      return { ok: true, klus: k, menu: true };
-
-    case "aan":
-      if (afgerond) return nee("Deze klus is al afgerond.");
-      if (!beheerder) return alleenBeheerder();
-      if (!doel) return nee("Die persoon ken ik niet (meer).");
-      if (k.uitvoerder && k.uitvoerder.id === doel.id) return nee(`${doel.naam} heeft deze klus al.`);
-      return { ok: true, klus: zet("genomen", { uitvoerder: doel, helpers: helpers.filter((h) => h.id !== doel.id), herinner: [] }), melding: `Toegewezen aan ${doel.naam}.`, bericht: "aan" };
-
-    case "terug":
-      return { ok: true, klus: k };
-
-    case "weg":
-      if (k.status === "vervallen") return nee("Deze klus is al vervallen.");
-      if (!beheerder) return alleenBeheerder();
-      return { ok: true, klus: zet("vervallen", { herinner: [] }), melding: "De klus staat op vervallen." };
-
+      if (k.uitvoerder) return nee(`Te laat: ${k.uitvoerder.naam} heeft deze klus al.`);
+      return { ok: true, klus: { ...k, status: "genomen", uitvoerder: wie, sinds: nu, herinner: [] }, melding: "De klus is van jou. Neem contact op met de klant." };
     case "heropen":
-      if (!afgerond) return nee("Deze klus loopt nog.");
-      if (k.status === "vervallen" && !beheerder) return alleenBeheerder();
-      if (k.status === "klaar" && !magBeheren) return alleenUitvoerder();
-      return { ok: true, klus: zet(k.uitvoerder ? "genomen" : "open"), melding: "De klus is weer geopend." };
-
+      if (!k.uitvoerder) return nee("Deze klus is al vrij.");
+      if (!isUitvoerder && !eigenaar) return { ok: false, eigenaarNodig: true, melding: `Alleen ${k.uitvoerder.naam} of de eigenaar kan deze klus heropenen.` };
+      return { ok: true, klus: { ...k, status: "open", uitvoerder: null, sinds: nu }, melding: "De klus is weer vrij.", heropend: true };
     default:
       return nee("Onbekende knop.");
   }
@@ -139,7 +81,7 @@ export class Klussenbord extends DurableObject {
       const id = ((await s.get("teller")) || 0) + 1;
       await s.put("teller", id);
       const nu = this.nu();
-      const k = { id, soort, taal, aangemaakt: nu, status: "open", sinds: nu, door: null, uitvoerder: null, helpers: [], bericht: null, chat: null, herinner: [] };
+      const k = { id, soort, taal, aangemaakt: nu, status: "open", sinds: nu, uitvoerder: null, bericht: null, chat: null, herinner: [] };
       await s.put(sleutel(id), k);
       return k;
     });
@@ -162,47 +104,25 @@ export class Klussenbord extends DurableObject {
     return this.achterElkaar(() => this.ctx.storage.delete(sleutel(id)));
   }
 
-  async actie({ id, actie, wie, beheerder = false, doelId = null }) {
+  async actie({ id, actie, wie, eigenaar = false }) {
     return this.achterElkaar(async () => {
       const s = this.ctx.storage;
-      await this.registreer(wie);
       const k = await s.get(sleutel(id));
       if (!k) return { ok: false, melding: "Deze klus staat niet (meer) op het bord." };
-      const doel = doelId ? (await s.get(lidSleutel(doelId))) || null : null;
-      const r = pasToe(k, actie, wie, { beheerder, doel, nu: this.nu() });
-      if (r.ok && r.klus !== k) {
-        if (r.opnieuwHerinneren) r.klus.herinner = herinnerTijden(this.env, k.soort, this.nu());
+      const r = pasToe(k, actie, wie, { eigenaar, nu: this.nu() });
+      if (r.ok) {
+        if (r.heropend) r.klus.herinner = herinnerTijden(this.env, k.soort, this.nu());
         await s.put(sleutel(id), r.klus);
         await this.planAlarm();
       }
-      if (r.menu) r.leden = await this.leden();
       return r;
     });
   }
 
-  async lid({ wie }) {
-    return this.achterElkaar(() => this.registreer(wie));
-  }
-
-  async lidWeg({ id }) {
-    return this.achterElkaar(() => this.ctx.storage.delete(lidSleutel(id)));
-  }
-
-  async leden() {
-    const m = await this.ctx.storage.list({ prefix: "lid:" });
-    return [...m.values()].sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
-  }
-
-  /** Klussen die nog lopen (open, genomen, ingepland), oudste eerst. */
+  /** Alle klussen met een kaart in de groep, oudste eerst. */
   async lijst() {
     const m = await this.ctx.storage.list({ prefix: "klus:" });
-    return [...m.values()].filter((k) => !AFGEROND.has(k.status) && k.bericht).sort((a, b) => a.id - b.id);
-  }
-
-  async registreer(wie) {
-    if (!wie || !wie.id) return;
-    const oud = await this.ctx.storage.get(lidSleutel(wie.id));
-    if (!oud || oud.naam !== wie.naam) await this.ctx.storage.put(lidSleutel(wie.id), { id: wie.id, naam: wie.naam });
+    return [...m.values()].filter((k) => k.bericht).sort((a, b) => a.id - b.id);
   }
 
   // Ruimt oude klussen op en zet het alarm op de eerstvolgende herinnering (of over een dag).
@@ -212,8 +132,7 @@ export class Klussenbord extends DurableObject {
     const tijden = [];
     let over = 0;
     for (const [key, k] of await s.list({ prefix: "klus:" })) {
-      const oud = nu - k.aangemaakt > BEWAAR_MAX || (AFGEROND.has(k.status) && nu - k.sinds > BEWAAR_AFGEROND);
-      if (oud) { await s.delete(key); continue; }
+      if (nu - k.aangemaakt > BEWAAR) { await s.delete(key); continue; }
       over++;
       if (k.status === "open" && k.bericht) tijden.push(...(k.herinner || []));
     }
@@ -240,7 +159,7 @@ export class Klussenbord extends DurableObject {
     });
     if (!this.env.TELEGRAM_BOT_TOKEN) return;
     for (const k of teSturen) {
-      try { await stuurHerinnering(this.env, k, this.nu()); log("telegram_herinnering", { klus: k.id }); }
+      try { await stuurHerinnering(this.env, k); log("telegram_herinnering", { klus: k.id }); }
       catch (e) { log("fout_telegram", { reden: String(e.message || e).slice(0, 60) }); }
     }
   }

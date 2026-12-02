@@ -50,7 +50,7 @@ export async function tg(env, methode, data, poging = 0) {
 /**
  * Bouwt een bericht uit stukken tekst. Opmaak gaat via "entities" (geen HTML of
  * Markdown), zodat klantinvoer nooit als opmaak gelezen wordt.
- * Een stuk is een string of { t, b (vet), code, link, mention (Telegram-ID) }.
+ * Een stuk is een string of { t, b (vet), code, link }.
  * Posities tellen in UTF-16-tekens, net als String.length in JavaScript.
  */
 export function tekst(delen) {
@@ -65,7 +65,6 @@ export function tekst(delen) {
     if (d.b) entities.push({ type: "bold", offset, length });
     if (d.code) entities.push({ type: "code", offset, length });
     if (d.link) entities.push({ type: "text_link", offset, length, url: d.link });
-    if (d.mention) entities.push({ type: "text_mention", offset, length, user: { id: d.mention, is_bot: false, first_name: d.t } });
   }
   return { text, entities };
 }
@@ -94,19 +93,12 @@ export function tijdKort(ts) {
   return KORT.format(new Date(ts));
 }
 
-export function duur(ms) {
-  const min = Math.max(1, Math.round(ms / 6e4));
-  if (min < 120) return `${min} min`;
-  const uur = Math.round(min / 60);
-  return uur < 48 ? `${uur} uur` : `${Math.round(uur / 24)} dagen`;
-}
-
-/** Herinnering in de groep als een klus nog door niemand is opgepakt (antwoord op de kaart). */
-export async function stuurHerinnering(env, k, nu) {
-  const s = SOORTEN[k.soort] || { emoji: "•", naam: "Klus" };
+/** Korte herinnering in de groep als niemand de klus heeft gepakt (antwoord op de kaart). */
+export async function stuurHerinnering(env, k) {
+  const s = SOORTEN[k.soort] || { naam: "Klus" };
   return tg(env, "sendMessage", {
     chat_id: k.chat,
-    ...tekst([`⏰ ${s.naam} #${k.id} wacht al ${duur(nu - k.aangemaakt)}. `, { t: "Wie pakt 'm?", b: true }]),
+    text: `⏰ ${s.naam} #${k.id} is nog niet opgepakt.`,
     reply_parameters: { message_id: k.bericht, allow_sending_without_reply: true },
   });
 }

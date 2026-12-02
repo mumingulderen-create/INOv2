@@ -39,10 +39,11 @@ GOOGLE_PLACE_ID = "ChIJjVHbarJSgqMRGAdk6yukwtM"   # INO Techniek en Installatie 
 REVIEWS_CACHE_SECONDS = "21600"
 
 # Telegram-klussenbord (zie README, "Telegram"). Herinnering als niemand de klus
-# pakt, in minuten na binnenkomst. Leeg = geen herinnering. Offerte en afspraak
-# krijgen 's nachts (22:00–08:00) geen herinnering; die komt dan om 8 uur.
-TELEGRAM_HERINNERING_SPOED = "10,30"
-TELEGRAM_HERINNERING_OVERIG = "240"
+# pakt, in minuten na binnenkomst (meerdere: "10,30"). Leeg = geen herinnering.
+# Standaard alleen spoed, één keer na 10 minuten: weinig tekst in de groep.
+# Offerte en afspraak krijgen 's nachts (22:00–08:00) geen herinnering.
+TELEGRAM_HERINNERING_SPOED = "10"
+TELEGRAM_HERINNERING_OVERIG = ""
 
 # Klussenbord: houdt bij wie welke klus heeft (geen klantgegevens). Eén Durable
 # Object met SQLite-opslag; Cloudflare maakt het zelf aan bij de eerste deploy.

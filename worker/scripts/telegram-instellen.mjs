@@ -43,10 +43,10 @@ try {
   });
   await api("setMyCommands", {
     commands: [
-      { command: "open", description: "Alle klussen die nog lopen" },
+      { command: "open", description: "Klussen die nog vrij zijn" },
       { command: "mijn", description: "Jouw klussen" },
       { command: "id", description: "Chat-ID en jouw Telegram-ID" },
-      { command: "help", description: "Uitleg van de knoppen" },
+      { command: "help", description: "Uitleg" },
     ],
   });
   console.log(`\nKlaar: @${bot.username} stuurt updates naar ${url}\n`);
