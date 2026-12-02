@@ -3,6 +3,9 @@
 #   npx wrangler secret put TURNSTILE_SECRET_KEY
 #   npx wrangler secret put BREVO_API_KEY
 #   npx wrangler secret put GOOGLE_PLACES_API_KEY
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN       (Telegram-klussenbord, zie README)
+#   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
+#   npx wrangler secret put TELEGRAM_CHAT_ID         (ID van de groep, begint met -100)
 name = "ino-form-api"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
@@ -34,6 +37,22 @@ BEDRIJF_WEBSITE = "https://ino-elektra.nl"
 #   npx wrangler secret put GOOGLE_PLACES_API_KEY
 GOOGLE_PLACE_ID = "ChIJjVHbarJSgqMRGAdk6yukwtM"   # INO Techniek en Installatie (cid 15258938996024411928)
 REVIEWS_CACHE_SECONDS = "21600"
+
+# Telegram-klussenbord (zie README, "Telegram"). Herinnering als niemand de klus
+# pakt, in minuten na binnenkomst. Leeg = geen herinnering. Offerte en afspraak
+# krijgen 's nachts (22:00–08:00) geen herinnering; die komt dan om 8 uur.
+TELEGRAM_HERINNERING_SPOED = "10,30"
+TELEGRAM_HERINNERING_OVERIG = "240"
+
+# Klussenbord: houdt bij wie welke klus heeft (geen klantgegevens). Eén Durable
+# Object met SQLite-opslag; Cloudflare maakt het zelf aan bij de eerste deploy.
+[[durable_objects.bindings]]
+name = "KLUSSEN"
+class_name = "Klussenbord"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Klussenbord"]
 
 # Rate limiting per IP-adres: maximaal 5 inzendingen per minuut.
 [[ratelimits]]

@@ -1,7 +1,8 @@
 // Foto's uit het offerteformulier: controleren op echte inhoud (niet op de
 // bestandsnaam of het type dat de browser opgeeft), metadata (EXIF/GPS)
 // verwijderen en een veilige, vaste bestandsnaam geven. Er wordt niets
-// opgeslagen: de bytes gaan alleen als bijlage mee in de e-mail.
+// opgeslagen: de bytes gaan alleen als bijlage mee in de e-mail en (als dat
+// is ingesteld) naar de Telegram-groep.
 
 export const FOTO_LIMIETEN = {
   maxAantal: 5,
@@ -67,13 +68,14 @@ export function naarBase64(bytes) {
 
 /**
  * @param {Array<File|string>} items  fd.getAll("photos")
- * @returns {Promise<{ok:true, bijlagen:Array<{name:string, content:string}>} | {ok:false, fout:string}>}
+ * @returns {Promise<{ok:true, bijlagen:Array<{name:string, content:string}>, ruw:Array<{name:string, type:string, bytes:Uint8Array}>} | {ok:false, fout:string}>}
  */
 export async function verwerkFotos(items) {
   const bestanden = items.filter((f) => typeof f === "object" && f && f.size > 0);
   if (bestanden.length > FOTO_LIMIETEN.maxAantal) return { ok: false, fout: `Maximaal ${FOTO_LIMIETEN.maxAantal} foto's.` };
   let totaal = 0;
   const bijlagen = [];
+  const ruw = [];
   for (const [n, f] of bestanden.entries()) {
     if (f.size > FOTO_LIMIETEN.maxPerFoto) return { ok: false, fout: "Een foto is groter dan 4 MB." };
     totaal += f.size;
@@ -88,6 +90,7 @@ export async function verwerkFotos(items) {
       return { ok: false, fout: "Een foto is beschadigd of geen geldige afbeelding." };
     }
     bijlagen.push({ name: `foto-${n + 1}.${ext}`, content: naarBase64(schoon) });
+    ruw.push({ name: `foto-${n + 1}.${ext}`, type: ext === "jpg" ? "image/jpeg" : "image/png", bytes: schoon });
   }
-  return { ok: true, bijlagen };
+  return { ok: true, bijlagen, ruw };
 }

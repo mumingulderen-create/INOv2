@@ -263,7 +263,7 @@ test("hulpfuncties", () => {
 });
 test("verwerkFotos: lege bestandsvelden worden genegeerd", async () => {
   const r = await verwerkFotos([new File([], ""), ""]);
-  assert.deepEqual(r, { ok: true, bijlagen: [] });
+  assert.deepEqual(r, { ok: true, bijlagen: [], ruw: [] });
 });
 
 // ---------------------------------------------------------------- Engelse site (taal=en)
