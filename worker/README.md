@@ -10,6 +10,9 @@ Worker ino-form-api:  CORS → grootte → rate limit → honeypot → validatie
         ▼
 Brevo transactional API ──► info@ino-elektra.nl  (Reply-To = klant)
                         └─► klant: bevestiging (vaste tekst, alleen als e-mail is ingevuld)
+        │  daarna (als ingesteld)
+        ▼
+Telegram-groep van INO: kaart met de aanvraag + foto's + knoppen (klussenbord, zie onder)
 ```
 
 De website blijft op GitHub Pages. Alleen het versturen van formulieren gaat via de Worker.
@@ -135,14 +138,14 @@ Draai `python3 build.py --test`, commit en push naar INOv2.
 
 ## Lokaal testen
 ```bash
-cd worker && npm test          # 25 tests: validatie, foto's, CORS, Turnstile, rate limit, Brevo-fout, logs
+cd worker && npm test          # validatie, foto's, CORS, Turnstile, rate limit, Brevo-fout, logs, Telegram-klussenbord
 ```
 Met de echte Workers-runtime:
 ```bash
 printf 'TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA\nBREVO_API_KEY=test\n' > .dev.vars
 npx wrangler dev --var ALLOW_HTTP:true
 ```
-Dit gebruikt de test-secret van Cloudflare, die altijd slaagt. `ALLOW_HTTP`, `TURNSTILE_VERIFY_URL` en `BREVO_API_URL` zijn alleen voor lokaal testen; zet ze nooit in productie.
+Dit gebruikt de test-secret van Cloudflare, die altijd slaagt. `ALLOW_HTTP`, `TURNSTILE_VERIFY_URL`, `BREVO_API_URL` en `TELEGRAM_API_URL` zijn alleen voor lokaal testen; zet ze nooit in productie.
 
 ## Automatisch deployen (optioneel)
 `.github/workflows/formulieren-worker.yml` draait de tests bij elke wijziging in `worker/`. Deployen doet hij alleen als je in GitHub → Settings → Secrets → Actions `CLOUDFLARE_API_TOKEN` (sjabloon "Edit Cloudflare Workers") en `CLOUDFLARE_ACCOUNT_ID` zet.
@@ -162,3 +165,71 @@ De site toont eerst de vaste score uit `bouw/config.py` en werkt die daarna bij 
 5. Testen: open https://api.ino-elektra.nl/api/reviews — je ziet `"ok":true` met score en aantal.
 
 Cache: standaard 6 uur (`REVIEWS_CACHE_SECONDS`). Werkt de Worker niet, dan blijft gewoon de vaste score uit `config.py` staan.
+
+## Telegram-klussenbord (POST /api/telegram)
+
+Elke aanvraag (offerte, spoed, afspraak) komt ook als **korte kaart** in een besloten Telegram-groep met INO en een paar vaste, betrouwbare vakmensen. De mail naar info@ blijft altijd gaan; Telegram komt daarna. Gaat er bij Telegram iets mis, dan merkt de klant niets en staat de aanvraag gewoon in de mailbox.
+
+Zo ziet een kaart eruit:
+```
+📝 OFFERTE #13 · Jan de Vries
+📞 +31612345678 · jan@example.nl
+📍 3561 AB 12 · 🔧 Meterkast vernieuwen · Binnen 2 weken
+Groepenkast vervangen, nu nog stoppen.
+
+🟢 Nog vrij                                  [ 🙋 Ik pak 'm ]
+```
+Foto's komen als album eronder, zonder extra tekst. Een bericht langer dan 1000 tekens wordt in de groep ingekort ("… (rest in de mail)").
+
+### Regels (eigenaar, 2 dec 2026)
+- **Wie als eerste op 🙋 Ik pak 'm drukt, heeft de klus.** De kaart wordt "🙋 Opgepakt door Ali Y."; wie daarna drukt, krijgt alleen zelf een melding "Te laat: Ali Y. heeft deze klus al". Drukken twee mensen tegelijk, dan krijgt er precies één de klus.
+- **↩️ Heropen** kan alleen wie de klus heeft, of de **eigenaar**. De klus wordt dan weer "🟢 Nog vrij" en de groep krijgt één regel: "↩️ Spoed #12 is weer vrij."
+- **Eigenaar** = wie de Telegram-groep heeft gemaakt (de bot vraagt dat zelf na bij Telegram). Beheerders van de groep tellen niet mee. Heeft iemand anders de groep gemaakt, zet dan je eigen Telegram-ID in `TELEGRAM_EIGENAAR` (`npx wrangler secret put TELEGRAM_EIGENAAR`).
+- **Weinig tekst in de groep:** één kaart per aanvraag die wordt bijgewerkt (niet opnieuw geplaatst). Extra berichten alleen bij heropenen en als een spoedklus na 10 minuten nog vrij is ("⏰ Spoed #12 is nog niet opgepakt."). Meldingen als "Te laat" ziet alleen wie drukt.
+
+Opdrachten in de groep (de bot antwoordt alleen als je ze typt): `/open` (klussen die nog vrij zijn, met link naar de kaart), `/mijn` (jouw klussen), `/id`, `/help`.
+
+**Herinneringen** aanpassen in `wrangler.toml`: `TELEGRAM_HERINNERING_SPOED` (standaard `10`) en `TELEGRAM_HERINNERING_OVERIG` (offerte en afspraak, standaard leeg = geen; bijvoorbeeld `240` voor na 4 uur, nooit tussen 22:00 en 08:00). Meerdere tijden met komma's, in minuten.
+
+### Hoe het werkt
+- De Worker zet de kaart met de Bot API in de groep (`sendMessage` met knop, foto's als antwoord eronder).
+- Een druk op een knop stuurt Telegram naar `POST /api/telegram`. De Worker controleert het geheim in de header `X-Telegram-Bot-Api-Secret-Token`; zonder of met een verkeerd geheim: 401.
+- Wie welke klus heeft, staat in het **klussenbord**: een Durable Object (`Klussenbord`, SQLite-opslag, ook in het gratis Workers-plan). Alle knoppen lopen daar één voor één doorheen. Cloudflare maakt het bord zelf aan bij de eerste `npx wrangler deploy` (staat in `wrangler.toml` onder `[[migrations]]`).
+- Op het bord staan **geen klantgegevens**: alleen klusnummer, soort, status, wie de klus heeft (Telegram-naam en -ID), tijden en het bericht-ID. Na 35 dagen gaat een klus van het bord. De klantgegevens staan alleen in het Telegram-bericht en in de mail.
+- De bot werkt alleen in de groep van `TELEGRAM_CHAT_ID`. Zet iemand hem in een andere groep, dan vertrekt hij meteen.
+- Logs bevatten alleen klusnummer, soort en foutcodes, nooit klantgegevens of het token.
+
+### Instellen (eenmalig)
+1. **Bot maken.** Open in Telegram **@BotFather** (blauw vinkje) → `/newbot` → naam `INO Klussen` → gebruikersnaam, bijvoorbeeld `InoKlussenBot`. Je krijgt een **token** (`123456789:AA…`). Dat is geheim: niet in de chat, mail of git zetten.
+2. **Groep maken (zelf, dan ben jij de eigenaar).** Nieuwe groep, bijvoorbeeld "INO klussen". Voeg de bot en je vakmensen toe. In de groepsinstellingen:
+   - **Chatgeschiedenis voor nieuwe leden: Zichtbaar.** Dan wordt het een supergroep (ID begint met `-100`) en werken de links in `/open`. Doe dit vóór stap 5, want het chat-ID verandert dan.
+   - **Automatisch verwijderen: 1 maand.** Zo blijven klantgegevens niet onbeperkt in Telegram staan (staat ook zo in de privacyverklaring). De mail in info@ blijft het archief.
+   - Nodig alleen vakmensen uit die je kent.
+3. **Bot afschermen.** Bij @BotFather: `/setjoingroups` → kies je bot → **Disable**. Nu kan niemand de bot meer in een andere groep zetten. (`/setprivacy` laat je op Enable staan: de bot hoeft gewone berichten niet te lezen.)
+4. **Koppelen en secrets zetten.** In de map `INOv2\worker`:
+   ```bash
+   node scripts/telegram-instellen.mjs            # vraagt het token, zet de webhook, toont een webhook-geheim
+   npx wrangler secret put TELEGRAM_BOT_TOKEN      # plak het token
+   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET # plak het geheim dat het script toonde
+   npx wrangler deploy
+   ```
+5. **Chat-ID ophalen.** Typ in de groep `/id`. De bot antwoordt met `Chat-ID: -100…`. Zet dat ID:
+   ```bash
+   npx wrangler secret put TELEGRAM_CHAT_ID         # plak -100…
+   ```
+6. **Testen:** verstuur een spoedformulier op de site. In de groep komt `🚨 SPOED #1 · …`. Druk op 🙋 Ik pak 'm: de kaart wordt "🙋 Opgepakt door …".
+
+Iemand stopt met samenwerken? Haal hem direct uit de Telegram-groep.
+
+### Productiecontrole Telegram
+- [ ] Offerte met foto: korte kaart `📝 OFFERTE #…` en de foto eronder. Mail in info@ komt nog steeds.
+- [ ] Twee mensen drukken tegelijk op 🙋: één krijgt de klus, de ander "Te laat".
+- [ ] Iemand anders dan wie de klus heeft (en niet de eigenaar) drukt op ↩️ Heropen: "Alleen … of de eigenaar kan deze klus heropenen."
+- [ ] Spoed die niemand pakt: na 10 minuten "⏰ Spoed #… is nog niet opgepakt."
+- [ ] Cloudflare → Workers → ino-form-api → Logs: regels als `{"evt":"telegram","formulier":"spoed","klus":3}`, zonder namen of nummers.
+
+### Groep-ID veranderd?
+Wordt de groep later alsnog een supergroep, dan krijgt hij een nieuw ID. De bot zet dan "⚠️ Nieuw chat-ID: -100…" in de groep en stuurt de kaarten zolang naar het nieuwe ID. Zet `TELEGRAM_CHAT_ID` opnieuw met `npx wrangler secret put TELEGRAM_CHAT_ID`.
+
+### Lokaal proberen
+`npx wrangler dev` met `--var TELEGRAM_API_URL:http://127.0.0.1:<poort>` laat alle Telegram-verzoeken naar een eigen testserver gaan, zodat je zonder echte bot kunt testen. Gebruik `--var TELEGRAM_HERINNERING_SPOED:1` om de herinnering na één minuut te zien.

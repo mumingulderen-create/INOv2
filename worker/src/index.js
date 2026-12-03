@@ -1,7 +1,9 @@
 // INO formulieren-endpoint (Cloudflare Worker)
 // GitHub Pages (quoteForm / spoedForm / appointmentForm) → deze Worker → Brevo → info@ino-elektra.nl
+//                                                                   └→ Telegram-groep (klussenbord)
 //
-// Daarnaast: GET /api/reviews (live Google-score, zie reviews.js).
+// Daarnaast: GET /api/reviews (live Google-score, zie reviews.js) en
+// POST /api/telegram (knoppen in de Telegram-groep, zie telegram.js).
 // Eén endpoint voor alle formulieren: POST /api/form met veld "formulier"
 // (offerte | spoed | afspraak). multipart/form-data, omdat de offerte foto's kan bevatten.
 //
@@ -14,6 +16,10 @@ import { verwerkFotos } from "./foto.js";
 import { reviews } from "./reviews.js";
 import { aanvraagMail, bevestigingMail, onderwerp, stuurBrevo, headerVeilig } from "./mail.js";
 import { taalVan, melding, meldingen } from "./taal.js";
+import { meldKlus, telegramWebhook } from "./telegram.js";
+
+// Durable Object voor het klussenbord (wie heeft welke klus); zie klussenbord.js.
+export { Klussenbord } from "./klussenbord.js";
 
 const MAX_BODY = 12 * 1024 * 1024;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -83,6 +89,7 @@ export default {
       if (request.method !== "GET") return json(405, { ok: false, fout: "methode" }, cors);
       return reviews(request, env, ctx, h);
     }
+    if (url.pathname === "/api/telegram") return telegramWebhook(request, env);
     if (url.pathname !== "/api/form") return json(404, { ok: false, fout: "niet_gevonden" }, cors);
 
     if (request.method === "OPTIONS") {
@@ -120,10 +127,12 @@ export default {
     const d = v.data;
 
     let bijlagen = [];
+    let fotos = [];
     if (formulier === "offerte") {
       const f = await verwerkFotos(fd.getAll("photos"));
       if (!f.ok) { log("validatie", { formulier, velden: ["photos"] }); return json(422, { ok: false, fout: "validatie", velden: { photos: melding(f.fout, taal) } }, cors); }
       bijlagen = f.bijlagen;
+      fotos = f.ruw;
     }
 
     // Turnstile als laatste controle vóór versturen: een token werkt maar één
@@ -154,6 +163,10 @@ export default {
       return json(502, { ok: false, fout: "mail" }, cors);
     }
     log("verstuurd", { formulier, fotos: bijlagen.length, taal });
+
+    // Pas na de mail naar de Telegram-groep: gaat daar iets mis, dan staat de
+    // aanvraag in elk geval in de mailbox en merkt de klant er niets van.
+    ctx.waitUntil(meldKlus(env, formulier, d, fotos, taal));
 
     // Bevestiging aan de klant pas nadat de aanvraag bij INO is afgeleverd.
     if (d.email && env.BEVESTIGING_KLANT === "true") {
