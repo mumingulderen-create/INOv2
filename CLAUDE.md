@@ -33,6 +33,7 @@ Dit is het enige regelbestand. Geef het mee aan elke AI die aan de site werkt. U
 - Uitleg hoe klanten zelf aan de groepenkast of leidingen werken (de bestaande veilige eerste stappen op storingspagina's niet uitbreiden).
 - Wijkpagina's maken door alleen de plaatsnaam te wisselen (doorway pages). Elke wijk: eigen woningtypes, buurten, klussen en FAQ; `"praktijk"` alleen met echte klussen.
 - Sitewide links naar andere bedrijven.
+- Symbolen (★, ✓, ►), emoji, telefoonnummers, hoofdletters als nadruk of claims die niet op de landingspagina staan in Google Ads-teksten (15 dec 2026: kop "5.0 ★ op Google (46+ Reviews)" valt onder het Google-beleid Punctuation and symbols). Score als "5,0 sterren op Google" met waarden uit `config.py`. Regels, bronnen en controlescript: `.claude/skills/ino-google-ads/`.
 - Google Analytics of de Google Ads-tag laden vóór akkoord in de cookiemelding (`bouw/layout.py` + `assets/extra/cookies.js`). Ook niet: een 'ja' uit de oude melding (één schakelaar, tekst "geen advertenties") als toestemming voor Google Ads behandelen.
 - Secrets (API-keys, wachtwoorden) in de repo, HTML of JavaScript.
 - Een beheer-/CRM-/inlogpagina op de publieke site zetten. Een login in client-side JavaScript is schijnbeveiliging (met één console-regel te omzeilen) en klantgegevens in localStorage zijn niet AVG-veilig. CRM hoort in een afgeschermd hulpmiddel (Brevo CRM, Moneybird). /beheer/ is om die reden uit v2 verwijderd (24 okt 2026); niet opnieuw toevoegen.

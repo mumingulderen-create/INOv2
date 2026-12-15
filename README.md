@@ -18,6 +18,7 @@ Regels en bevestigde feiten voor AI-assistenten: `CLAUDE.md`.
 | Foto's | `assets/foto/` (de build maakt WebP-varianten in `img/`) |
 | Engelse versie van een pagina | `content/en/<zelfde naam>.html`; wijken `bouw/wijken_en.py`, storingen `bouw/storingen_en.py`; slugs `bouw/taal.py`; scripts `bouw/vertaling_js.py` |
 | Formulieren | frontend: `assets/script.js` (`wire`) en `assets/extra/formulier.js`; adres en Turnstile-sitekey: `bouw/config.py`; server: `worker/` (zie `worker/README.md`) |
+| Werkafspraken voor Claude (skills): website wijzigen, controleren, Google Ads-teksten | `.claude/skills/ino-developer/`, `ino-audit/`, `ino-google-ads/` (met `scripts/check_ads.py`) |
 
 ## Bouwen
 
@@ -54,6 +55,7 @@ bouw/           instellingen (config.py), data (wijken, storingen) en sjablonen
 content/        pagina's (bron); content/en/ = Engelse versies
 assets/         bron-CSS/JS, foto's, fonts, QR-bestanden
 worker/         formulier-backend (Cloudflare Worker)
+.claude/skills/ skills voor Claude (niet online; GitHub Pages slaat mappen met een punt over)
 _config.yml     zorgt dat alleen de gegenereerde site online komt
 alles overige   gegenereerd, niet met de hand aanpassen
 ```
