@@ -23,6 +23,7 @@ Dit is het enige regelbestand. Geef het mee aan elke AI die aan de site werkt. U
 - Google: 5,0 uit 46 reviews (23 okt 2026), `google_score`/`google_aantal`. KvK 86669346.
 - Werkgebied: Utrecht met alle wijken, Maarssen, Nieuwegein, Vianen, Breukelen, Houten, Zeist, IJsselstein, De Bilt, Woerden, Amersfoort, Veenendaal. Niets daarbuiten zonder akkoord.
 - Klussen verdelen (2 dec 2026): elke aanvraag gaat ook naar een besloten Telegram-groep met INO en hooguit vijf betrouwbare vakmensen, met alle gegevens direct in de groep. Wie als eerste oppakt, heeft de klus; heropenen kan alleen wie de klus heeft of de eigenaar (maker van de groep). Zo weinig mogelijk tekst in de groep. Zie "Telegram-klussenbord" hieronder.
+- INO IT (https://ino-it.nl/, bevestigd 15 dec 2026) is onderdeel van hetzelfde bedrijf (KvK 86669346): wifi, netwerk, camera's, mail en AI. URL in `BEDRIJF["ino_it"]`. Link alleen als kaart op /contact/ en /en/contact/, niet in header of footer. Geen prijzen of claims van ino-it.nl overnemen.
 - Voltfix Elektrotechniek (Amsterdam, eigenaar Hassan) is een bevriende elektricien. Link alleen op /werkgebied/ (#collega-netwerk) en /contact/, nooit in header of footer. Geen claims over hun diensten.
 
 ## Nooit doen
