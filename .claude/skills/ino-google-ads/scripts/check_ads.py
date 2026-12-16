@@ -50,7 +50,7 @@ NAMEN = {"★": "ster", "☆": "ster", "⭐": "ster-emoji", "✓": "vinkje", "�
          "®": "registered-teken", "™": "trademark-teken", "°": "graden-teken", "|": "streep"}
 AFKORTINGEN = {"INO", "NEN", "SBB", "KVK", "BTW", "LED", "VCA", "BEI", "STIPEL", "EV", "MV", "TV", "LS", "VP",
                "CV", "WTW", "PV", "USB", "KLIC", "ASAP", "NL", "EN", "DIN", "SKG", "MBO", "AC", "DC", "BLS",
-               "VOL", "WIFI", "IT", "UK", "KWH", "KW", "SPD", "RCD", "RCBO", "EPA", "ESS"}
+               "VOL", "WIFI", "IT", "UK", "KWH", "KW", "SPD", "RCD", "RCBO", "EPA", "ESS", "VAT", "MCB", "DIY"}
 SNIPPET_KOPPEN = {
     "services", "typen", "buurten", "merken", "modellen", "stijlen", "voorzieningen", "cursussen",
     "bestemmingen", "shows", "verzekeringsdekking", "studieprogramma's", "aanbevolen hotels",
@@ -274,7 +274,7 @@ def main():
             r.add("TIP", "koppen", "", f"{len(data['koppen'])} van max. 15 koppen; meer unieke koppen = betere advertentiesterkte")
         if len(data["koppen"]) > 15:
             r.add("FOUT", "koppen", "", "maximaal 15 koppen")
-        if not any(re.search(r"elektricien|electrician|groepenkast|storing|perilex|laadpaal|ino", k, re.I) for k in data["koppen"]):
+        if not any(re.search(r"elektricien|electrician|groepenkast|storing|perilex|laadpaal|fuse box|ev charger|ino", k, re.I) for k in data["koppen"]):
             r.add("LET OP", "koppen", "", "geen enkele kop noemt de dienst of 'INO'; zet je belangrijkste zoekwoord in een kop")
     if data["beschrijvingen"]:
         if len(data["beschrijvingen"]) < 2:

@@ -1,6 +1,8 @@
 # Voorbeeldset voor een zoekcampagne binnen de gemeente Utrecht.
 # Alle feiten komen uit bouw/config.py en CLAUDE.md. Controle:
 #   python3 .claude/skills/ino-google-ads/scripts/check_ads.py .claude/skills/ino-google-ads/voorbeelden/zoekadvertentie-utrecht.txt
+# Kop "Ruim 85% binnen 1 uur opgelost" alleen in een advertentiegroep met final URL
+# /spoed-elektricien-utrecht/ (daar staat het; op de homepage niet).
 # Buiten de gemeente Utrecht: kop "Ter plaatse in 5–30 minuten" vervangen door 15–40 minuten
 # (niet voor Amersfoort en Veenendaal) en "Geen voorrijkosten in Utrecht" weglaten.
 
@@ -14,7 +16,7 @@ Groepenkast vanaf € 695
 Perilex-stekker voor € 120
 Geen voorrijkosten in Utrecht
 NEN 3140-gecertificeerd
-Ruim 85% binnen 1 uur opgelost
+Sinds 2021 actief in Utrecht
 Storingsdienst dag en nacht
 Erkend leerbedrijf SBB
 Plan direct een afspraak

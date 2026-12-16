@@ -1,0 +1,65 @@
+# Engelse voorbeeldset (Brits Engels) voor een zoekcampagne binnen de gemeente Utrecht.
+# Campagne: taal Engels, locatie Utrecht en omgeving. Final URL: https://ino-elektra.nl/en/
+# (per dienst de Engelse pagina, slugs in bouw/taal.py). Alle feiten staan op de Engelse pagina's.
+# Controle:
+#   python3 .claude/skills/ino-google-ads/scripts/check_ads.py .claude/skills/ino-google-ads/voorbeelden/zoekadvertentie-utrecht-en.txt --taal en
+# Kop "Over 85% fixed in first hour" alleen in een advertentiegroep met final URL
+# /en/emergency-electrician-utrecht/ (daar staat het; op de homepage niet).
+# Buiten de gemeente Utrecht: "On site in 5–30 minutes" vervangen door 15–40 minutes
+# (niet voor Amersfoort en Veenendaal) en "No call-out charge in Utrecht" weglaten.
+
+[koppen]
+English-speaking electrician
+Electrician in Utrecht
+Emergency electrician 24/7
+5.0 from 46 Google reviews
+On site in 5–30 minutes
+Fixed price upfront
+Fuse box from € 695 all-in
+Perilex connection € 120
+No call-out charge in Utrecht
+NEN 3140 certified
+Working in Utrecht since 2021
+Call us in English or Dutch
+Get your quote in 3 steps
+Prices listed on our website
+INO Techniek en Installatie
+
+[beschrijvingen]
+Power cut, RCD tripping or a new fuse box? Talk to a local electrician in English, 24/7.
+New fuse box all-in from € 695 (single-phase) or € 815 (three-phase). Premium brands.
+Daytime rate € 90 per hour, first hour incl. diagnosis and VAT. Evenings and nights too.
+Qualified local electrician. Every job tested with professional calibrated meters.
+
+[paden]
+electrician
+utrecht
+
+[sitelinks]
+Fuse box replacement | /en/fuse-box-replacement/ | Single-phase from € 695 | Three-phase from € 815
+Perilex & cooking circuit | /en/perilex-cooker-connection/ | Ready for an induction hob | New cooking circuit from € 150
+Emergency service | /en/emergency-electrician-utrecht/ | No power or RCD tripping | Call or WhatsApp us directly
+EV charger | /en/ev-charger-installation/ | With dynamic load balancing | Site visit and tailored quote
+Prices | /en/prices/ | Day, evening and night rates | Cost calculator for faults
+Request a quote | /en/quote/ | Describe your job, add photos | You know the cost in advance
+Reviews | /en/reviews/ | Read what customers say | Our score on Google
+Service area | /en/service-area/ | Utrecht and all neighbourhoods | Also Nieuwegein, Zeist, Houten
+
+[highlights]
+English spoken
+In line with NEN 1010
+12-month guarantee
+2-year warranty on parts
+SBB accredited
+
+[snippets]
+Services: Fuse boxes, Perilex sockets, EV chargers, Home batteries, Three-phase power, Extra circuits
+Neighborhoods: Overvecht, Kanaleneiland, Leidsche Rijn, Zuilen, Hoograven, City Centre
+
+[prijzen]
+Fuse box single-phase | Up to 8 circuits, all-in | 695 | /en/fuse-box-replacement/
+Fuse box three-phase | Premium brand, all-in | 815 | /en/fuse-box-replacement/
+Perilex plug | Fitted and connected | 120 | /en/perilex-cooker-connection/
+New cooking circuit | Ready for induction | 150 | /en/perilex-cooker-connection/
+Extra circuit | In your existing unit | 60 | /en/extra-circuit/
+Daytime hourly rate | Mon–Fri 08:00–18:00 | 90 | /en/prices/

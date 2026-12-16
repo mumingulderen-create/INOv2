@@ -9,7 +9,7 @@ Antwoord kort en in het Nederlands. De advertenties staan in het Google Ads-acco
 
 ## Werkwijze
 1. Lees `CLAUDE.md` (bevestigde feiten, "Nooit doen", Google Ads-sectie) en `bouw/config.py` (`BEDRIJF`, `TARIEVEN`, `AANRIJTIJD`). Daar staan score, aantal reviews, prijzen en aanrijtijden. Nooit uit je hoofd.
-2. Schrijf de teksten in het invoerformaat van het controlescript (zie `voorbeelden/zoekadvertentie-utrecht.txt`).
+2. Schrijf de teksten in het invoerformaat van het controlescript (zie `voorbeelden/zoekadvertentie-utrecht.txt`, Engels: `voorbeelden/zoekadvertentie-utrecht-en.txt`). Elke claim in een kop moet op de final URL van die advertentie staan, niet alleen ergens anders op de site.
 3. Controleer, vanuit de map INOv2:
    `python3 .claude/skills/ino-google-ads/scripts/check_ads.py jouwbestand.txt` (Engels: `--taal en`)
    Los elke FOUT op tot "Geen fouten gevonden". LET OP = zelf nakijken.
@@ -41,7 +41,7 @@ Antwoord kort en in het Nederlands. De advertenties staan in het Google Ads-acco
 | Prijs: kop / beschrijving | 25 / 25 | minimaal 3 items, Google raadt 5+ aan |
 
 ## INO-feiten in advertenties
-Mag (waarden altijd uit `config.py`): 24/7 bereikbaar, vaste prijs vooraf, prijzen uit `TARIEVEN` ("vanaf" waar de site "vanaf" zegt), aanrijtijd **5–30 min binnen de gemeente Utrecht** en **15–40 min daarbuiten** (niet voor Amersfoort en Veenendaal), ruim 85% van de storingen binnen het eerste uur opgelost, NEN 3140-gecertificeerd, werkt volgens NEN 1010, Erkend leerbedrijf SBB, English spoken (alleen in Engelse campagnes: de Nederlandse pagina's noemen het niet), 12 maanden garantie op het werk, 2 jaar fabrieksgarantie op materialen, geen voorrijkosten binnen de gemeente Utrecht, Google-score en aantal uit `google_score`/`google_aantal`.
+Mag (waarden altijd uit `config.py`): 24/7 bereikbaar, vaste prijs vooraf, prijzen uit `TARIEVEN` ("vanaf" waar de site "vanaf" zegt), aanrijtijd **5–30 min binnen de gemeente Utrecht** en **15–40 min daarbuiten** (niet voor Amersfoort en Veenendaal), ruim 85% van de storingen binnen het eerste uur opgelost (staat alleen op de spoedpagina: gebruik het alleen met final URL `/spoed-elektricien-utrecht/` of `/en/emergency-electrician-utrecht/`), NEN 3140-gecertificeerd, werkt volgens NEN 1010, Erkend leerbedrijf SBB, English spoken (alleen in Engelse campagnes: de Nederlandse pagina's noemen het niet), 12 maanden garantie op het werk, 2 jaar fabrieksgarantie op materialen, geen voorrijkosten binnen de gemeente Utrecht, Google-score en aantal uit `google_score`/`google_aantal`.
 
 Niet: "NEN 1010-gecertificeerd", "erkend installateur", andere aanrijtijden of "binnen X min", "offerte binnen 24 uur", betaalverzoek, staffelkorting en samenwerking met stratenmakers (nog niet bevestigd), Werkspot-score, plaatsen buiten het werkgebied, prijzen voor de nieuwe dienstpagina's (die rekenen op uurtarief). Score of aantal reviews veranderd? Pas de advertenties aan zodra `config.py` verandert.
 
@@ -57,7 +57,7 @@ Zelf typen mag niet. De twee echte routes:
 - **Prijsextensie** (Nederlands wordt ondersteund): type Services, kwalificatie "Vanaf" waar dat op de site staat, URL naar de pagina waar het bedrag staat. Geen bedrag of promotietekst in kop of beschrijving.
 - **Website-informatie**: kop "Services" (diensten) en kop "Buurten" (wijken met een eigen wijkpagina).
 - **Oproepextensie** met gespreksrapportage (Google-doorschakelnummer): telt gesprekken uit advertenties. Instelling in Google Ads, geen websitewijziging.
-- **Engelse campagne**: final URL's onder `/en/` (slugs in `bouw/taal.py`), Brits Engels, "English spoken" mag.
+- **Engelse campagne**: taal Engels, final URL's onder `/en/` (slugs in `bouw/taal.py`), Brits Engels, "English spoken" mag. Sterkste kop voor expats: "English-speaking electrician" (de Engelse homepage heet zo). Voorbeeldset: `voorbeelden/zoekadvertentie-utrecht-en.txt`.
 - **Conversies**: staan in `CLAUDE.md` (Google Ads > `conversion_event_contact`, pas na toestemming). Niet aan de tag of de cookiemelding komen zonder akkoord. *Verbeterde conversies voor leads* (gehashte e-mail of telefoon uit het formulier) is een websitewijziging plus een nieuwe regel in /privacy/: alleen voorstellen, pas bouwen na akkoord.
 
 ## Website-wijzigingen die advertenties raken
