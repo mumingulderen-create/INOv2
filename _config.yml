@@ -5,6 +5,7 @@ exclude:
   - content/
   - assets/
   - worker/
+  - docs/
   - build.py
   - CLAUDE.md
   - README.md

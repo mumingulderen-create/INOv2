@@ -1,8 +1,6 @@
 # ino-elektra.nl — website v2
 
-Statische website van INO Techniek en Installatie. Geen frameworks. Gehost via GitHub Pages (`CNAME` = ino-elektra.nl). Formulieren gaan naar een eigen Cloudflare Worker (`worker/`).
-
-Regels en bevestigde feiten voor AI-assistenten: `CLAUDE.md`.
+Statische website van INO Techniek en Installatie, zonder frameworks, op GitHub Pages (`CNAME` = ino-elektra.nl). Formulieren gaan naar een eigen Cloudflare Worker. Regels en bevestigde feiten voor AI-assistenten: `CLAUDE.md`.
 
 ## Wat pas je waar aan?
 
@@ -15,9 +13,9 @@ Regels en bevestigde feiten voor AI-assistenten: `CLAUDE.md`.
 | Wijkpagina's of een nieuwe wijk | `bouw/wijken.py` |
 | Storingspagina's (geen stroom, aardlek, …) | `bouw/storingen.py` |
 | Opmaak en scripts | `assets/style.css`, `assets/script.js`; alleen voor één pagina: `assets/extra/` |
-| Foto's | `assets/foto/` (de build maakt WebP-varianten in `img/`) |
-| Engelse versie van een pagina | `content/en/<zelfde naam>.html`; wijken `bouw/wijken_en.py`, storingen `bouw/storingen_en.py`; slugs `bouw/taal.py`; scripts `bouw/vertaling_js.py` |
-| Formulieren | frontend: `assets/script.js` (`wire`) en `assets/extra/formulier.js`; adres en Turnstile-sitekey: `bouw/config.py`; server: `worker/` (zie `worker/README.md`) |
+| Foto's | `assets/foto/` |
+| Engelse versie | `content/en/<zelfde naam>.html`; zie `docs/engels.md` |
+| Formulieren | frontend: `assets/script.js` (`wire`) en `assets/extra/formulier.js`; adres en Turnstile-sitekey: `bouw/config.py`; server: `worker/README.md` |
 
 ## Bouwen
 
@@ -26,21 +24,12 @@ pip install pillow beautifulsoup4     # eenmalig (optioneel: playwright voor --t
 python3 build.py                      # of: python3 build.py --test  (browsertest mobiel + desktop)
 ```
 
-De build schrijft alle pagina's, `sitemap.xml`, `robots.txt`, `style.css`, `script.js`, `img/` en `qr/`. Daarna controleert hij op:
-- kapotte links;
-- titels en descriptions (lengte, dubbel);
-- H1;
-- alt-teksten;
-- structured data;
-- budgetten voor paginagrootte;
-- achtergebleven placeholders.
-
-Staat er "Geen fouten gevonden"? Dan committen en pushen.
+De build schrijft de hele site en controleert op kapotte links, titels en descriptions (lengte, dubbel), H1, alt-teksten, structured data, budgetten voor paginagrootte en achtergebleven placeholders. Staat er "Geen fouten gevonden"? Dan committen en pushen.
 
 ## Placeholders in `content/*.html`
 
 - Contact: `{{tel}}` `{{tel_e164}}` `{{whatsapp}}` `{{email}}` `{{instagram}}` `{{google_maps}}` `{{google_review_url}}` `{{google_score}}` `{{google_aantal}}`
-- Tarieven en aanrijtijden: elke sleutel uit `TARIEVEN` en `AANRIJTIJD`, bijvoorbeeld `{{uur_dag}}`, `{{groepenkast_1f}}` of `{{aanrijtijd_utrecht}}`
+- Tarieven en aanrijtijden: elke sleutel uit `TARIEVEN` en `AANRIJTIJD`, bijvoorbeeld `{{uur_dag}}` of `{{aanrijtijd_utrecht}}`
 - Zinnen: `{{tarief_zin}}` `{{voorrij_zin}}`
 - Blokken: `{{STORING_KAARTEN}}` `{{WIJK_CHIPS}}` `{{WIJKEN_HUB}}` `{{TARIEF_KAARTEN}}` `{{CTA}}` `{{CALCULATOR}}` `{{STEDIN_CHECKER}}` `{{REVIEWS_CAROUSEL}}` `{{STORING_REKENHULP}}`
 
@@ -54,6 +43,7 @@ bouw/           instellingen (config.py), data (wijken, storingen) en sjablonen
 content/        pagina's (bron); content/en/ = Engelse versies
 assets/         bron-CSS/JS, foto's, fonts, QR-bestanden
 worker/         formulier-backend (Cloudflare Worker)
+docs/           uitleg per onderwerp (niet online)
 _config.yml     zorgt dat alleen de gegenereerde site online komt
 alles overige   gegenereerd, niet met de hand aanpassen
 ```
