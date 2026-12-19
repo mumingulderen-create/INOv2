@@ -18,4 +18,10 @@
 - CONTACT is in Google Ads een import uit GA4 (primair, gecontroleerd 12 nov 2026). Hij telt dus alleen bij toestemming voor statistieken én advertentiemeting.
 - De actie "Contact" (kleine letters, GA4-gebeurtenis `ads_conversion_Contact_1` = /contact laden) is geen lead en hoort secundair.
 - Ankers voor sitelinks op de homepage: `#groepenkast`, `#kookgroep`, `#laadpaal`, `#storing`, `#contact`.
-- Nog niet bevestigd: of Google Ads de conversie ontvangt.
+- Site-kant live gecontroleerd (15 dec 2026, echte gtag.js, hits naar Google afgevangen):
+  - weigeren: niets naar Google;
+  - alleen statistieken: GA4 zonder conversie;
+  - alleen advertentiemeting: `conversion_event_contact` alleen naar `AW-18443669404` (telt dus niet voor de GA4-import);
+  - akkoord: naar GA4 én AW.
+- GA4 stuurt `ads_conversion_Contact_1` nog bij elk /contact/-bezoek, ook met alleen statistieken.
+- Nog niet bevestigd in het account: of CONTACT conversies registreert (eigenaar: GA4 > Belangrijke gebeurtenissen, Google Ads > Conversies > status).

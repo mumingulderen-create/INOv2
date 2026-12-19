@@ -4,7 +4,7 @@
 - Google-aantal: de live reviews werken (`/api/reviews` gaf op 19 dec 2026 5,0 uit 65), maar de vaste terugval in `config.py` staat nog op 46. Bijwerken?
 - Engelse site: Worker opnieuw deployen (`cd worker && npx wrangler deploy`) voor Engelse foutmeldingen en bevestigingsmail. Waarschijnlijk al gebeurd: de live Worker bevat nieuwere code (19 dec 2026).
 - Telegram-klussenbord (gebouwd 2 dec 2026): bot en groep maken, secrets zetten en deployen (`worker/README.md`, "Instellen"). De code staat live; of de secrets gezet zijn, is niet gecontroleerd. Zolang ze leeg zijn, werken de formulieren zoals eerst. De privacytekst over de groep staat al in INOv2.
-- Google Ads: nagaan of de conversie binnenkomt (`docs/cookies-en-google-ads.md`).
+- Google Ads: nagaan of CONTACT conversies registreert (GA4 > Belangrijke gebeurtenissen, Google Ads > Conversies > status).
 - Eventueel `BEDRIJF["btw"]` invullen.
 - Echte foto's (`assets/foto/`) en echte praktijkvoorbeelden per wijk.
 
