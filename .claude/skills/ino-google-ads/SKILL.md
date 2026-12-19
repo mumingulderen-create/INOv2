@@ -8,7 +8,7 @@ description: "Gebruik bij alles rond Google Ads voor ino-elektra.nl - advertenti
 Antwoord kort en in het Nederlands. De advertenties staan in het Google Ads-account van de eigenaar, **niet in de repo**. Claude kan niet in dat account: je levert gecontroleerde tekst die de eigenaar zelf plakt, en je zegt precies waar.
 
 ## Werkwijze
-1. Lees `CLAUDE.md` (bevestigde feiten, "Nooit doen", Google Ads-sectie) en `bouw/config.py` (`BEDRIJF`, `TARIEVEN`, `AANRIJTIJD`). Daar staan score, aantal reviews, prijzen en aanrijtijden. Nooit uit je hoofd.
+1. Lees `CLAUDE.md` (bevestigde feiten, "Nooit doen"), `docs/open-punten.md`, `docs/cookies-en-google-ads.md` en `bouw/config.py` (`BEDRIJF`, `TARIEVEN`, `AANRIJTIJD`: score, aantal reviews, prijzen, aanrijtijden). Nooit uit je hoofd.
 2. Schrijf de teksten in het invoerformaat van het controlescript (zie `voorbeelden/zoekadvertentie-utrecht.txt`, Engels: `voorbeelden/zoekadvertentie-utrecht-en.txt`). Elke claim in een kop moet op de final URL van die advertentie staan, niet alleen ergens anders op de site.
 3. Controleer, vanuit de map INOv2:
    `python3 .claude/skills/ino-google-ads/scripts/check_ads.py jouwbestand.txt` (Engels: `--taal en`)
@@ -41,9 +41,17 @@ Antwoord kort en in het Nederlands. De advertenties staan in het Google Ads-acco
 | Prijs: kop / beschrijving | 25 / 25 | minimaal 3 items, Google raadt 5+ aan |
 
 ## INO-feiten in advertenties
-Mag (waarden altijd uit `config.py`): 24/7 bereikbaar, vaste prijs vooraf, prijzen uit `TARIEVEN` ("vanaf" waar de site "vanaf" zegt), aanrijtijd **5–30 min binnen de gemeente Utrecht** en **15–40 min daarbuiten** (niet voor Amersfoort en Veenendaal), ruim 85% van de storingen binnen het eerste uur opgelost (staat alleen op de spoedpagina: gebruik het alleen met final URL `/spoed-elektricien-utrecht/` of `/en/emergency-electrician-utrecht/`), NEN 3140-gecertificeerd, werkt volgens NEN 1010, Erkend leerbedrijf SBB, English spoken (alleen in Engelse campagnes: de Nederlandse pagina's noemen het niet), 12 maanden garantie op het werk, 2 jaar fabrieksgarantie op materialen, geen voorrijkosten binnen de gemeente Utrecht, Google-score en aantal uit `google_score`/`google_aantal`.
+Mag (waarden altijd uit `config.py`):
+- 24/7 bereikbaar, vaste prijs vooraf, prijzen uit `TARIEVEN` ("vanaf" waar de site "vanaf" zegt), geen voorrijkosten binnen de gemeente Utrecht.
+- Aanrijtijd **5–30 min binnen de gemeente Utrecht** en **15–40 min daarbuiten** (niet voor Amersfoort en Veenendaal).
+- Ruim 85% van de storingen binnen het eerste uur opgelost: alleen met final URL `/spoed-elektricien-utrecht/` of `/en/emergency-electrician-utrecht/` (staat alleen op de spoedpagina).
+- NEN 3140-gecertificeerd, werkt volgens NEN 1010, Erkend leerbedrijf SBB, 12 maanden garantie op het werk, 2 jaar fabrieksgarantie op materialen.
+- Google-score en aantal uit `google_score`/`google_aantal`.
+- English spoken: alleen in Engelse campagnes (de Nederlandse pagina's noemen het niet).
 
-Niet: "NEN 1010-gecertificeerd", "erkend installateur", andere aanrijtijden of "binnen X min", "offerte binnen 24 uur", betaalverzoek, staffelkorting en samenwerking met stratenmakers (nog niet bevestigd), Werkspot-score, plaatsen buiten het werkgebied, prijzen voor de nieuwe dienstpagina's (die rekenen op uurtarief). Score of aantal reviews veranderd? Pas de advertenties aan zodra `config.py` verandert.
+Niet: "NEN 1010-gecertificeerd", "erkend installateur", andere aanrijtijden of "binnen X min", "offerte binnen 24 uur", betaalverzoek, staffelkorting en samenwerking met stratenmakers (nog niet bevestigd), Werkspot-score, plaatsen buiten het werkgebied, prijzen voor de nieuwe dienstpagina's (die rekenen op uurtarief).
+
+Score of aantal reviews veranderd? Pas de advertenties aan zodra `config.py` verandert.
 
 ## Sterren echt in de advertentie krijgen
 Zelf typen mag niet. De twee echte routes:
@@ -53,19 +61,15 @@ Zelf typen mag niet. De twee echte routes:
 ## Meer uit de website halen
 - **Eén advertentiegroep = één landingspagina** (advertentierelevantie en landingspagina-ervaring tellen in de kwaliteitsscore). Groepenkast → `/groepenkast/`, perilex/kookgroep → `/perilex/`, storing/spoed → `/spoed-elektricien-utrecht/` (of de storingspagina die bij het zoekwoord past), laadpaal → `/laadpaal-installeren/`, thuisbatterij → `/thuisbatterij-installeren/`, krachtstroom → `/krachtstroom-aanleggen/`, extra groep → `/extra-groep-aanleggen/`, wijk/plaats → `/elektricien-<wijk>/`. Zet het zoekwoord helemaal in één kop.
 - **Twee RSA's per advertentiegroep**, elk met "Goed" of "Uitstekend" en elk een eigen final URL (advies van Google). Weinig vastzetten (pinnen); moet het, pin dan 2 of 3 varianten op dezelfde plek.
-- **Sitelinks**: 6 tot 8 naar eigen pagina's, met beide regels (voorbeelden in `voorbeelden/`). De ankers `#groepenkast`, `#kookgroep`, `#laadpaal`, `#storing`, `#contact` op de homepage blijven bestaan, maar Google zegt nergens dat een anker als aparte bestemming telt; de eigen pagina is relevanter.
+- **Sitelinks**: 6 tot 8 naar eigen pagina's, met beide regels (voorbeelden in `voorbeelden/`). De ankers op de homepage (`docs/cookies-en-google-ads.md`) blijven bestaan, maar Google zegt nergens dat een anker als aparte bestemming telt; de eigen pagina is relevanter.
 - **Prijsextensie** (Nederlands wordt ondersteund): type Services, kwalificatie "Vanaf" waar dat op de site staat, URL naar de pagina waar het bedrag staat. Geen bedrag of promotietekst in kop of beschrijving.
 - **Website-informatie**: kop "Services" (diensten) en kop "Buurten" (wijken met een eigen wijkpagina).
 - **Oproepextensie** met gespreksrapportage (Google-doorschakelnummer): telt gesprekken uit advertenties. Instelling in Google Ads, geen websitewijziging.
 - **Engelse campagne**: taal Engels, final URL's onder `/en/` (slugs in `bouw/taal.py`), Brits Engels, "English spoken" mag. Sterkste kop voor expats: "English-speaking electrician" (de Engelse homepage heet zo). Voorbeeldset: `voorbeelden/zoekadvertentie-utrecht-en.txt`.
-- **Conversies**: staan in `CLAUDE.md` (Google Ads > `conversion_event_contact`, pas na toestemming). Niet aan de tag of de cookiemelding komen zonder akkoord. *Verbeterde conversies voor leads* (gehashte e-mail of telefoon uit het formulier) is een websitewijziging plus een nieuwe regel in /privacy/: alleen voorstellen, pas bouwen na akkoord.
+- **Conversies**: staan in `docs/cookies-en-google-ads.md` (`conversion_event_contact`, pas na toestemming). Niet aan de tag of de cookiemelding komen zonder akkoord. *Verbeterde conversies voor leads* (gehashte e-mail of telefoon uit het formulier) is een websitewijziging plus een nieuwe regel in /privacy/: alleen voorstellen, pas bouwen na akkoord.
 
 ## Website-wijzigingen die advertenties raken
-Meld het de eigenaar als je dit wijzigt, want de advertenties moeten dan mee:
-- slug of URL van een pagina (final URL's en sitelinks breken: 404 = afkeuring);
-- een prijs in `TARIEVEN` (advertentie- en prijsextensieteksten);
-- de ankers op de homepage of het telefoonnummer;
-- `robots.txt`, de cookiemelding of de Google-tag.
+Zie skill **ino-developer**, "Google Ads raakt de website".
 
 ## Afgekeurd of beperkt?
 1. Lees in Google Ads de naam van het beleid bij de advertentie (bijv. *Punctuation and symbols*, *Capitalization*, *Repetition*).
@@ -73,22 +77,8 @@ Meld het de eigenaar als je dit wijzigt, want de advertenties moeten dan mee:
 3. Opslaan: Google beoordeelt opnieuw, meestal binnen 24 tot 48 uur. Alleen bezwaar maken als de tekst echt aan het beleid voldoet.
 
 ## Bronnen
-- Editorial: https://support.google.com/adspolicy/answer/6021546
-- Punctuation and symbols: https://support.google.com/adspolicy/answer/14847994
-- Capitalization: https://support.google.com/adspolicy/answer/14848295
-- Style and spelling: https://support.google.com/adspolicy/answer/14848297
-- Repetition: https://support.google.com/adspolicy/answer/14848296
-- Phone number in ad text: https://support.google.com/adspolicy/answer/14848200
-- Misrepresentation: https://support.google.com/adspolicy/answer/6020955 (Unavailable offers: /15937063, Misleading representation: /15936666)
-- Destination requirements: https://support.google.com/adspolicy/answer/6368661
-- Sitelinks: https://support.google.com/adspolicy/answer/1054210 en https://support.google.com/google-ads/answer/7106946
-- Highlights (callouts): https://support.google.com/adspolicy/answer/6084196 en https://support.google.com/google-ads/answer/6079510
-- Website-informatie: https://support.google.com/adspolicy/answer/6283300 en https://support.google.com/google-ads/answer/6280012
-- Prijsextensies: https://support.google.com/adspolicy/answer/7048464 en https://support.google.com/google-ads/answer/7065415
-- Oproep- en locatie-extensies: https://support.google.com/adspolicy/answer/1054212, https://support.google.com/adspolicy/answer/144649, https://support.google.com/google-ads/answer/2404182
-- Winkelbeoordelingen: https://support.google.com/google-ads/answer/2375474
-- Responsive zoekadvertenties en advertentiesterkte: https://support.google.com/google-ads/answer/7684791 en https://support.google.com/google-ads/answer/9921843
-- Kwaliteitsscore: https://support.google.com/google-ads/answer/6167118
-- Verbeterde conversies voor leads: https://support.google.com/google-ads/answer/15713840
+Beleid, `https://support.google.com/adspolicy/answer/<nr>`: Editorial 6021546, Punctuation and symbols 14847994, Capitalization 14848295, Style and spelling 14848297, Repetition 14848296, Phone number in ad text 14848200, Misrepresentation 6020955 (Unavailable offers 15937063, Misleading representation 15936666), Destination requirements 6368661, Sitelinks 1054210, Highlights (callouts) 6084196, Website-informatie 6283300, Prijsextensies 7048464, Oproep- en locatie-extensies 1054212 en 144649.
 
-De limieten van 35 tekens per sitelinkregel en 25 per snippetwaarde staan niet op deze pagina's, maar in het invoerscherm van Google Ads en in de Google Ads API.
+Uitleg, `https://support.google.com/google-ads/answer/<nr>`: Sitelinks 7106946, Highlights 6079510, Website-informatie 6280012, Prijsextensies 7065415, Oproep- en locatie-extensies 2404182, Winkelbeoordelingen 2375474, Responsive zoekadvertenties en advertentiesterkte 7684791 en 9921843, Kwaliteitsscore 6167118, Verbeterde conversies voor leads 15713840.
+
+De limieten van 35 tekens per sitelinkregel en 25 per snippetwaarde staan daar niet, maar in het invoerscherm van Google Ads en in de Google Ads API.

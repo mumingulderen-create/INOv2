@@ -9,7 +9,7 @@ Crawler, SEO, inhoud, Google Ads, performance en lichte security. **Alleen signa
 
 ## Bronnen
 - LIVE: https://ino-elektra.nl (repo github.com/mumingulderen-create/Ino-elektra)
-- Werkkopie: github.com/mumingulderen-create/INOv2. Lees eerst `CLAUDE.md`: daar staan de regels, de bevestigde feiten (prijzen, aanrijtijden, werkgebied, certificaten, Google-score) en de open punten. Vergelijk altijd met die versie, niet met je geheugen.
+- Werkkopie: github.com/mumingulderen-create/INOv2. Lees eerst `CLAUDE.md` (regels, bevestigde feiten) en `docs/open-punten.md`. Vergelijk altijd met die versie, niet met je geheugen.
 
 ## 1. Crawler (live site)
 - Start bij `/`, `/en/` en `/sitemap.xml`; volg alle interne links (ook `/pagina.html`, die moet doorverwijzen naar `/pagina/`).
@@ -32,12 +32,12 @@ Crawler, SEO, inhoud, Google Ads, performance en lichte security. **Alleen signa
 ## 4. Google Ads (zie skill ino-google-ads)
 - Landingspagina's die in advertenties en sitelinks staan geven 200, hebben het zoekwoord in H1/title en tonen het telefoonnummer.
 - Bedragen op `/groepenkast/`, `/perilex/`, `/tarieven/`, `/extra-groep-aanleggen/` kloppen met `config.py` (prijsextensies verwijzen hierheen).
-- De ankers `#groepenkast`, `#kookgroep`, `#laadpaal`, `#storing`, `#contact` bestaan op de homepage.
-- Geeft de eigenaar advertentieteksten (export of screenshot)? Zet ze in het invoerformaat en draai `python3 .claude/skills/ino-google-ads/scripts/check_ads.py`. Signaleer ★, emoji, `!!`, hoofdletters als nadruk, telefoonnummers in tekst, herhaling, en claims of bedragen die niet op de landingspagina staan.
+- De sitelink-ankers uit `docs/cookies-en-google-ads.md` bestaan op de homepage.
+- Geeft de eigenaar advertentieteksten (export of screenshot)? Zet ze in het invoerformaat en draai `python3 .claude/skills/ino-google-ads/scripts/check_ads.py`. Signaleer alles wat volgens ino-google-ads niet mag.
 
 ## 5. Performance
 - PageSpeed Insights (mobiel) voor home, spoed en 1 wijkpagina als dat bereikbaar is: LCP < 2,5 s, INP < 200 ms, CLS < 0,1.
-- Anders zelf meten: hero-afbeelding, render-blokkerende CSS/JS, fonts (Inter lokaal), afbeeldingen zonder width/height, paginagrootte (budget 80 KB HTML, CSS 55 KB, JS 30 KB).
+- Anders zelf meten: hero-afbeelding, render-blokkerende CSS/JS, fonts (Inter lokaal), afbeeldingen zonder width/height, paginagrootte (budgetten: `docs/techniek.md`).
 
 ## 6. Security (licht)
 - Geen wachtwoorden, tokens of API-sleutels in de repo's (secrets staan alleen in Cloudflare).
