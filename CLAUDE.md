@@ -42,6 +42,7 @@ Geef dit bestand en `docs/` mee aan elke AI die aan de site werkt. Lees erbij al
 - Uitleg hoe klanten zelf aan de groepenkast of leidingen werken (de bestaande veilige eerste stappen op storingspagina's niet uitbreiden).
 - Wijkpagina's maken door alleen de plaatsnaam te wisselen (doorway pages). Elke wijk: eigen woningtypes, buurten, klussen en FAQ; `"praktijk"` alleen met echte klussen.
 - Sitewide links naar andere bedrijven.
+- In Google Ads-teksten: symbolen (★, ✓, ►), emoji, telefoonnummers, hoofdletters als nadruk of claims die niet op de landingspagina staan (15 dec 2026: kop "5.0 ★ op Google (46+ Reviews)" valt onder het Google-beleid Punctuation and symbols). Score als "5,0 sterren op Google" met waarden uit `config.py`. Regels, bronnen en controlescript: `.claude/skills/ino-google-ads/`.
 - Google Analytics of de Google Ads-tag laden vóór akkoord in de cookiemelding, of een 'ja' uit de oude melding (één schakelaar, tekst "geen advertenties") als toestemming voor Google Ads behandelen.
 - Externe scripts of fonts laden (Inter staat lokaal), behalve Cloudflare Turnstile op de formulierpagina's.
 - Secrets (API-keys, wachtwoorden) in de repo, HTML of JavaScript. Die van de Worker staan alleen in Cloudflare.

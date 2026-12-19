@@ -16,6 +16,7 @@ Statische website van INO Techniek en Installatie, zonder frameworks, op GitHub 
 | Foto's | `assets/foto/` |
 | Engelse versie | `content/en/<zelfde naam>.html`; zie `docs/engels.md` |
 | Formulieren | frontend: `assets/script.js` (`wire`) en `assets/extra/formulier.js`; adres en Turnstile-sitekey: `bouw/config.py`; server: `worker/README.md` |
+| Werkafspraken voor Claude (skills): website wijzigen, controleren, Google Ads-teksten | `.claude/skills/ino-developer/`, `ino-audit/`, `ino-google-ads/` (met `scripts/check_ads.py`) |
 
 ## Bouwen
 
@@ -44,6 +45,7 @@ content/        pagina's (bron); content/en/ = Engelse versies
 assets/         bron-CSS/JS, foto's, fonts, QR-bestanden
 worker/         formulier-backend (Cloudflare Worker)
 docs/           uitleg per onderwerp (niet online)
+.claude/skills/ skills voor Claude (niet online; GitHub Pages slaat mappen met een punt over)
 _config.yml     zorgt dat alleen de gegenereerde site online komt
 alles overige   gegenereerd, niet met de hand aanpassen
 ```

@@ -1,0 +1,62 @@
+# Voorbeeldset voor een zoekcampagne binnen de gemeente Utrecht.
+# Alle feiten komen uit bouw/config.py en CLAUDE.md. Controle:
+#   python3 .claude/skills/ino-google-ads/scripts/check_ads.py .claude/skills/ino-google-ads/voorbeelden/zoekadvertentie-utrecht.txt
+# Kop "Ruim 85% binnen 1 uur opgelost" alleen in een advertentiegroep met final URL
+# /spoed-elektricien-utrecht/ (daar staat het; op de homepage niet).
+# Buiten de gemeente Utrecht: kop "Ter plaatse in 5–30 minuten" vervangen door 15–40 minuten
+# (niet voor Amersfoort en Veenendaal) en "Geen voorrijkosten in Utrecht" weglaten.
+
+[koppen]
+Elektricien Utrecht
+Elektricien in Utrecht 24/7
+5,0 uit 46 Google-reviews
+Ter plaatse in 5–30 minuten
+Vaste prijs vooraf
+Groepenkast vanaf € 695
+Perilex-stekker voor € 120
+Geen voorrijkosten in Utrecht
+NEN 3140-gecertificeerd
+Sinds 2021 actief in Utrecht
+Storingsdienst dag en nacht
+Erkend leerbedrijf SBB
+Plan direct een afspraak
+Laadpaal laten installeren
+INO Techniek en Installatie
+
+[beschrijvingen]
+Storing, groepenkast of perilex? Je weet vooraf wat het kost. Regio Utrecht, 24/7.
+Nieuwe groepenkast all-in vanaf € 695 (1-fase) of € 815 (3-fase). Met A-merk kast.
+Stroom uitgevallen of aardlek springt eruit? Wij komen snel en lossen het vakkundig op.
+Overdag € 90 per uur, eerste uur inclusief diagnose en btw. Ook 's avonds en 's nachts.
+
+[paden]
+elektricien
+utrecht
+
+[sitelinks]
+Groepenkast vervangen | /groepenkast/ | 1-fase all-in vanaf € 695 | 3-fase all-in vanaf € 815
+Perilex en kookgroep | /perilex/ | Perilex-stekker plaatsen € 120 | Nieuwe kookgroep vanaf € 150
+Spoed elektricien | /spoed-elektricien-utrecht/ | Storing in huis of meterkast | Bel of app ons direct
+Laadpaal installeren | /laadpaal-installeren/ | Met een eigen groep | Load balancing waar nodig
+Tarieven | /tarieven/ | Dag-, avond- en nachttarief | Rekenhulp voor storingskosten
+Offerte aanvragen | /offerte/ | Beschrijf je klus en stuur foto's | Je krijgt vooraf een vaste prijs
+Reviews | /reviews/ | Lees ervaringen van klanten | Score en reviews op Google
+Werkgebied | /werkgebied/ | Utrecht en alle wijken | Ook Nieuwegein, Zeist en Houten
+
+[highlights]
+Werkt volgens NEN 1010
+12 mnd garantie op werk
+2 jaar fabrieksgarantie
+MBO-gediplomeerd monteur
+
+[snippets]
+Services: Groepenkast vervangen, Perilex aansluiten, Laadpaal installeren, Thuisbatterij, Krachtstroom 400V, Extra groep aanleggen
+Buurten: Overvecht, Kanaleneiland, Leidsche Rijn, Zuilen, Hoograven, Binnenstad
+
+[prijzen]
+Groepenkast 1-fase | Inclusief montage en btw | 695 | /groepenkast/
+Groepenkast 3-fase | Tot 8 groepen, all-in | 815 | /groepenkast/
+Perilex aansluiten | Stekker en aansluiting | 120 | /perilex/
+Nieuwe kookgroep | Klaar voor inductie | 150 | /perilex/
+Extra groep | In je bestaande kast | 60 | /extra-groep-aanleggen/
+Uurtarief overdag | Ma–vr 08:00–18:00 | 90 | /tarieven/
